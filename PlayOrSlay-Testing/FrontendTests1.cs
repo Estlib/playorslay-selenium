@@ -124,6 +124,45 @@ namespace PlayOrSlay_Testing
             Assert.Equal(ThisRunGuid, gameCategoryDetail);
 
         }
+        [Fact]
+        [Order(4)]
+        public void Should_DeletePreviouslyCreatedGame_WhenGameFound()
+        {
+            bool canAssert = false;
+            //Ülesseade
+            IWebDriver driver = new FirefoxDriver();
+            driver.Url = "http://localhost:5173";
+            Thread.Sleep(2000);
+
+            string idToFind = ThisRunGuid;
+
+            IWebElement navigateToGames = driver.FindElement(By.Id("RL_Games"));
+            navigateToGames.Click();
+            Thread.Sleep(200);
+            //tegevus
+            IWebElement thisGame = driver.FindElement(By.XPath($"//button[text()='{ThisRunGuid}']"));
+            thisGame.Click();
+            Thread.Sleep(1000);
+            //kontroll
+            string gameNameDetail = driver.FindElement(By.Id("gameNameDetail")).Text;
+            string gameDescriptionDetail = driver.FindElement(By.Id("gameDescriptionDetail")).Text;
+            string gameCategoryDetail = driver.FindElement(By.Id("gameCategoryDetail")).Text;
+            if (gameNameDetail == ThisRunGuid && gameDescriptionDetail == DataOfGame2[1] && gameCategoryDetail == ThisRunGuid)
+            {
+                canAssert = true;
+
+                IWebElement DeleteThis = driver.FindElement(By.Id("DeleteGame"));
+                DeleteThis.Click();
+                DeleteThis.Click();
+                IWebElement modalButton = driver.FindElement(By.LinkText("OK"));
+                modalButton.Click();
+
+            }
+
+            //ässört
+            Assert.True(canAssert);
+            driver.Quit();
+        }
 
         private void ClearGameData(IWebDriver driver)
         {
