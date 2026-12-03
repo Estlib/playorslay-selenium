@@ -6,12 +6,13 @@ using System.Text;
 
 namespace PlayOrSlay_Testing
 {
-    [TestCaseOrderer("PlayOrSlay_Testing.PriorityOrderer", "PlayOrSlay_Testing")]
+    [TestCaseOrderer("PlayOrSlay_Testing.PriorityOrderer", "PlayOrSlay-Testing")]
+    [assembly: CollectionBehaviour(DisableTestParallelization = true)]
     public class FrontendTests1
     {
         public static string ThisRunGuid { get; set; }
         public string[] DataOfGame1 { get; set; } = { "", "SeleniumDescription", "11111111", Guid.NewGuid().ToString(), "http://google.com" };
-        public string[] DataOfGame2 { get; set; } = { "", "NewDescription", "22222222", "01a1eefd-fc43-7002-9f0d-32a441940735", "http://neti.ee" };
+        public string[] DataOfGame2 { get; set; } = { "", "NewDescription", "22222222", Guid.NewGuid().ToString(), "http://neti.ee" };
 
         [Fact] //siin on test
         [Order(1)] //järjekorranumber
@@ -79,24 +80,107 @@ namespace PlayOrSlay_Testing
             Assert.Equal(DataOfGame1[1], gameDescriptionDetail);
             Assert.Equal(ThisRunGuid, gameCategoryDetail);
         }
+        [Fact]
+        [Order(3)]
+        public void Should_UpdatePreviouslyCreatedGame_WithNewCorrectData()
+        {
+            //Ülesseade
+            FirefoxOptions privateOptions = new FirefoxOptions();
+            privateOptions.AddArgument("--private");
+            privateOptions.SetPreference("browser.privatebrowsing.autostart", true);
+            
+            IWebDriver driver = new FirefoxDriver(privateOptions);
+
+            driver.Url = "http://localhost:5173";
+            Thread.Sleep(2000);
+
+            string idToFind = ThisRunGuid;
+
+            IWebElement navigateToGames = driver.FindElement(By.Id("RL_Games"));
+            navigateToGames.Click();
+            Thread.Sleep(200);
+            //tegevus
+            IWebElement thisGame = driver.FindElement(By.XPath($"//button[text()='{ThisRunGuid}']"));
+            thisGame.Click();
+            IWebElement thisEdit = driver.FindElement(By.Id("EditGame"));
+            thisEdit.Click();
+            ClearGameData(driver);
+            Thread.Sleep(1000);
+            InputGameData(driver, DataOfGame2);
+            Thread.Sleep(10000);
+            IWebElement thisSave = driver.FindElement(By.Id("saveGame"));
+            thisSave.Click();
+            ThisRunGuid = DataOfGame2[3];
+            Thread.Sleep(1000);
+            //kontroll
+            string gameNameDetail = driver.FindElement(By.Id("gameNameDetail")).Text;
+            string gameDescriptionDetail = driver.FindElement(By.Id("gameDescriptionDetail")).Text;
+            string gameCategoryDetail = driver.FindElement(By.Id("gameCategoryDetail")).Text;
+
+            driver.Quit();
+
+            Assert.Equal(ThisRunGuid, gameNameDetail);
+            Assert.Equal(DataOfGame2[1], gameDescriptionDetail);
+            Assert.Equal(ThisRunGuid, gameCategoryDetail);
+
+        }
+
+        private void ClearGameData(IWebDriver driver)
+        {
+            IWebElement inputName = driver.FindElement(By.Id("gameName"));
+            inputName.Clear();
+
+            IWebElement inputDescription = driver.FindElement(By.Id("gameDescription"));
+            inputDescription.Clear();
+
+            IWebElement releaseDate = driver.FindElement(By.Id("releaseDate"));
+            releaseDate.Click();
+            releaseDate.Clear();
+
+            IWebElement categoryId = driver.FindElement(By.Id("categoryId"));
+            categoryId.Clear();
+
+            IWebElement imageUrl = driver.FindElement(By.Id("imageUrl"));
+            imageUrl.Clear();
+            Thread.Sleep(500);
+
+            inputDescription.SendKeys(Keys.Control + "a");
+            inputDescription.SendKeys(Keys.Backspace);
+            Thread.Sleep(500);
+
+            imageUrl.SendKeys(Keys.Control + "a");
+            imageUrl.SendKeys(Keys.Backspace);
+            Thread.Sleep(500);
+        }
 
         private static void InputGameData(IWebDriver driver, string[] dataOfGame)
         {
             IWebElement inputName = driver.FindElement(By.Id("gameName"));
+            inputName.Clear();
+            inputName.Click();
             inputName.SendKeys(dataOfGame[3]);
 
             IWebElement inputDescription = driver.FindElement(By.Id("gameDescription"));
+            inputDescription.Clear();
+            inputDescription.Click();
             inputDescription.SendKeys(dataOfGame[1]);
 
             IWebElement releaseDate = driver.FindElement(By.Id("releaseDate"));
+            releaseDate.Clear();
             releaseDate.Click();
             releaseDate.SendKeys(dataOfGame[2]);
 
             IWebElement categoryId = driver.FindElement(By.Id("categoryId"));
+            categoryId.Clear();
+            categoryId.Click();
             categoryId.SendKeys(dataOfGame[3]);
 
             IWebElement imageUrl = driver.FindElement(By.Id("imageUrl"));
+            imageUrl.Clear();
+            imageUrl.Click();
             imageUrl.SendKeys(dataOfGame[4]);
         }
+
+
     }
 }

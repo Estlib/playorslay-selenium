@@ -12,8 +12,10 @@ namespace PlayOrSlay_Testing
         //meetod võtab sisse kõik testid
         public IEnumerable<TTestCase> OrderTestCases<TTestCase>(IEnumerable<TTestCase> testCases) where TTestCase : ITestCase
         {
-            //ja tagastab nad järjestatuna arendaja defineeritud järjesti järgi.
-            return testCases.OrderBy(test =>
+            try
+            {
+                //ja tagastab nad järjestatuna arendaja defineeritud järjesti järgi.
+                return testCases.OrderBy(test =>
                 {
                     //leitakse omadus
                     var method = test.TestMethod.Method.GetCustomAttributes(typeof(OrderAttribute)).FirstOrDefault();
@@ -29,7 +31,14 @@ namespace PlayOrSlay_Testing
                         return method.GetNamedArgument<int>(nameof(OrderAttribute.Value));
                     }
                 }
-            ).ToList(); //tekitatakse loend sorteeritud testidest
+                ).ToList(); //tekitatakse loend sorteeritud testidest
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
+            
         }
     }
 }
