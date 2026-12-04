@@ -1,5 +1,6 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Firefox;
+using OpenQA.Selenium.Support.UI;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -105,13 +106,13 @@ namespace PlayOrSlay_Testing
             IWebElement thisEdit = driver.FindElement(By.Id("EditGame"));
             thisEdit.Click();
             ClearGameData(driver);
-            Thread.Sleep(1000);
+            Thread.Sleep(100);
             InputGameData(driver, DataOfGame2);
-            Thread.Sleep(10000);
+            Thread.Sleep(200);
             IWebElement thisSave = driver.FindElement(By.Id("saveGame"));
             thisSave.Click();
             ThisRunGuid = DataOfGame2[3];
-            Thread.Sleep(1000);
+            Thread.Sleep(100);
             //kontroll
             string gameNameDetail = driver.FindElement(By.Id("gameNameDetail")).Text;
             string gameDescriptionDetail = driver.FindElement(By.Id("gameDescriptionDetail")).Text;
@@ -147,22 +148,36 @@ namespace PlayOrSlay_Testing
             string gameNameDetail = driver.FindElement(By.Id("gameNameDetail")).Text;
             string gameDescriptionDetail = driver.FindElement(By.Id("gameDescriptionDetail")).Text;
             string gameCategoryDetail = driver.FindElement(By.Id("gameCategoryDetail")).Text;
+            bool isFound = false;
             if (gameNameDetail == ThisRunGuid && gameDescriptionDetail == DataOfGame2[1] && gameCategoryDetail == ThisRunGuid)
             {
                 canAssert = true;
 
                 IWebElement DeleteThis = driver.FindElement(By.Id("DeleteGame"));
                 DeleteThis.Click();
-                DeleteThis.Click();
-                IWebElement modalButton = driver.FindElement(By.LinkText("OK"));
-                modalButton.Click();
-
+                //Thread.Sleep(1000);
+                WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(1));
+                IAlert alert = wait.Until(d => d.SwitchTo().Alert());
+                Thread.Sleep(2000);
+                alert.Accept();
+                Thread.Sleep(1000);
+                var elementes = driver.FindElements(By.TagName("button"));
+                foreach (IWebElement driveritem in elementes)
+                {
+                    if(driveritem.Text == ThisRunGuid)
+                    {
+                        isFound = true;
+                        break;
+                    }
+                }
             }
 
             //ässört
             Assert.True(canAssert);
+            Assert.False(isFound);
             driver.Quit();
         }
+
 
         private void ClearGameData(IWebDriver driver)
         {
@@ -181,15 +196,15 @@ namespace PlayOrSlay_Testing
 
             IWebElement imageUrl = driver.FindElement(By.Id("imageUrl"));
             imageUrl.Clear();
-            Thread.Sleep(500);
+            Thread.Sleep(100);
 
             inputDescription.SendKeys(Keys.Control + "a");
             inputDescription.SendKeys(Keys.Backspace);
-            Thread.Sleep(500);
+            Thread.Sleep(100);
 
             imageUrl.SendKeys(Keys.Control + "a");
             imageUrl.SendKeys(Keys.Backspace);
-            Thread.Sleep(500);
+            Thread.Sleep(100);
         }
 
         private static void InputGameData(IWebDriver driver, string[] dataOfGame)
